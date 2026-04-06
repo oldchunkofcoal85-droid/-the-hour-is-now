@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hour Is Now — Cooper Agent v2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Mono:wght@400;500&family=Libre+Baskerville:ital@0;1&display=swap');
+
+  :root {
+    --bg: #080704;
+    --paper: #100e09;
+    --ink: #e8e0cc;
+    --ink-dim: #9a8f77;
+    --red: #c0392b;
+    --gold: #b8972a;
+    --border: #252015;
+    --glow: rgba(184,151,42,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 4px);
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .wrapper {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 100px;
+    position: relative;
+    z-index: 2;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: blink 1.3s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.1; }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 8vw, 72px);
+    font-weight: 900;
+    line-height: 0.93;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  h1 em { color: var(--gold); font-style: italic; }
+
+  .tagline {
+    margin-top: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.08em;
+    line-height: 1.7;
+  }
+
+  .version-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 12px;
+    border: 1px solid var(--gold);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-radius: 2px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 11px 8px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
+    color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab:last-child { border-right: none; }
+  .tab.active { background: var(--red); color: #fff; }
+  .tab:hover:not(.active) { background: var(--border); color: var(--ink); }
+
+  .mode { display: none; }
+  .mode.active { display: block; }
+
+  .field { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 14px 16px;
+    outline: none;
+    border-radius: 2px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+
+  textarea:focus, input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  textarea { min-height: 90px; }
+
+  .tones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .tone {
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.12s;
+  }
+
+  .tone.active { border-color: var(--red); color: var(--red); background: rgba(192,57,43,0.07); }
+  .tone:hover:not(.active) { border-color: var(--ink-dim); color: var(--ink); }
+
+  .temp-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .temp-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--gold);
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .temp-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .temp-desc {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+    min-width: 80px;
+  }
+
+  .fire {
+    width: 100%;
+    padding: 16px;
+    background: var(--red);
+    border: none;
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+
+  .fire:hover:not(:disabled) { background: #a33224; transform: translateY(-1px); }
+  .fire:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .thinking {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 0.12em;
+  }
+
+  .thinking.on { display: flex; }
+
+  .dots span {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 1.1s ease-in-out infinite;
+    margin-right: 3px;
+  }
+
+  .dots span:nth-child(2) { animation-delay: 0.18s; }
+  .dots span:nth-child(3) { animation-delay: 0.36s; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.2; transform: scale(0.75); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .output { display: none; margin-top: 36px; border-top: 1px solid var(--border); padding-top: 30px; }
+  .output.on { display: block; }
+
+  .out-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .out-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .out-box {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: 22px 22px 18px;
+    border-radius: 2px;
+  }
+
+  .out-text {
+    font-size: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    color: var(--ink);
+  }
+
+  .ref-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(184,151,42,0.05);
+    border: 1px solid rgba(184,151,42,0.18);
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    line-height: 1.65;
+    display: none;
+  }
+
+  .ref-box strong {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 5px;
+  }
+
+  .copy {
+    margin-top: 14px;
+    padding: 7px 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.12s;
+  }
+
+  .copy:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hist { margin-top: 40px; display: none; }
+  .hist-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .hist-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .hist-item { border: 1px solid var(--border); margin-bottom: 10px; border-radius: 2px; overflow: hidden; }
+  .hist-head { background: var(--paper); padding: 10px 14px; display: flex; justify-content: space-between; cursor: pointer; }
+  .hist-topic { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 85%; }
+  .hist-body { padding: 14px; font-size: 13px; line-height: 1.75; white-space: pre-wrap; display: none; }
+  .hist-body.open { display: block; }
+
+  footer { margin-top: 80px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--ink-dim); opacity: 0.35; letter-spacing: 0.1em; line-height: 2; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header>
+  <div class="eyebrow"><span class="live-dot"></span> Hour of the Time // Intelligence Engine</div>
+  <h1>The Hour<br>Is <em>Now</em></h1>
+  <div class="tagline">
+    William Cooper // Behold A Pale Horse // 1991<br>
+    Real passages. Real quotes. Real method.
+  </div>
+  <div class="version-badge">v2 — Book Text Embedded</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="setMode('post')" id="t-post">Post Generator</button>
+  <button class="tab" onclick="setMode('dots')" id="t-dots">Connect Dots</button>
+  <button class="tab" onclick="setMode('quote')" id="t-quote">Quote Finder</button>
+  <button class="tab" onclick="setMode('predict')" id="t-predict">Predict</button>
+</div>
+
+<!-- POST MODE -->
+<div class="mode active" id="mode-post">
+  <div class="field">
+    <label>Headline or event</label>
+    <textarea id="post-input" placeholder="Paste any headline, event, bill, executive order, news story..." rows="4"></textarea>
+  </div>
+  <div class="field">
+    <label>Tone</label>
+    <div class="tones">
+      <button class="tone active" onclick="setTone(this,'damning')">Damning</button>
+      <button class="tone" onclick="setTone(this,'cold')">Cold & Factual</button>
+      <button class="tone" onclick="setTone(this,'urgent')">Pissed Off</button>
+      <button class="tone" onclick="setTone(this,'chess')">Chess Move</button>
+      <button class="tone" onclick="setTone(this,'prophetic')">Prophetic</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>Temperature <span style="opacity:0.5;font-size:9px">(precision vs creativity)</span></label>
+    <div class="temp-row">
+      <span class="temp-desc" id="temp-desc-post">Precise</span>
+      <input type="range" min="1" max="10" value="7" id="temp-post" oninput="updateTempLabel('post')">
+      <span class="temp-label" id="temp-val-post">0.7</span>
+    </div>
+  </div>
+  <button class="fire" onclick="runPost()" id="btn-post">Generate Post</button>
+  <div class="thinking" id="think-post"><div class="dots"><span></span><span></span><span></span></div> Cross-referencing Cooper's actual words...</div>
+</div>
+
+<!-- DOTS MODE -->
+<div class="mode" id="mode-dots">
+  <div class="field">
+    <label>Event or pattern to analyze</label>
+    <textarea id="dots-input" placeholder="CBDC rollout, WHO pandemic treaty, social credit, vaccine passports, smart city surveillance..." rows="4"></textarea>
+  </div>
+  <div class="field">
+    <label>Temperature</label>
+    <div class="temp-row">
+      <span class="temp-desc" id="temp-desc-dots">Precise</span>
+      <input type="range" min="1" max="10" value="5" id="temp-dots" oninput="updateTempLabel('dots')">
+      <span class="temp-label" id="temp-val-dots">0.5</span>
+    </div>
+  </div>
+  <button class="fire" onclick="runDots()" id="btn-dots">Connect The Dots</button>
+  <div class="thinking" id="think-dots"><div class="dots"><span></span><span></span><span></span></div> Mapping against Cooper's framework...</div>
+</div>
+
+<!-- QUOTE MODE -->
+<div class="mode" id="mode-quote">
+  <div class="field">
+    <label>Topic or keyword</label>
+    <input type="text" id="quote-input" placeholder="FEMA, secret government, population control, media, Bilderberg, disarmament...">
+  </div>
+  <button class="fire" onclick="runQuote()" id="btn-quote">Find Real Cooper Quote</button>
+  <div class="thinking" id="think-quote"><div class="dots"><span></span><span></span><span></span></div> Searching the pale horse...</div>
+</div>
+
+<!-- PREDICT MODE -->
+<div class="mode" id="mode-predict">
+  <div class="field">
+    <label>Current trend or event</label>
+    <textarea id="predict-input" placeholder="What current trend or event do you want to run Cooper's method on to predict what comes next?" rows="4"></textarea>
+  </div>
+  <div class="field">
+    <label>Temperature</label>
+    <div class="temp-row">
+      <span class="temp-desc" id="temp-desc-predict">Precise</span>
+      <input type="range" min="1" max="10" value="7" id="temp-predict" oninput="updateTempLabel('predict')">
+      <span class="temp-label" id="temp-val-predict">0.7</span>
+    </div>
+  </div>
+  <button class="fire" onclick="runPredict()" id="btn-predict">Run Cooper's Method</button>
+  <div class="thinking" id="think-predict"><div class="dots"><span></span><span></span><span></span></div> Running the chess board forward...</div>
+</div>
+
+<!-- OUTPUT -->
+<div class="output" id="output">
+  <div class="out-label">Output</div>
+  <div class="out-box">
+    <div class="out-text" id="out-text"></div>
+    <div class="ref-box" id="ref-box"><strong>Cooper Reference</strong><span id="ref-text"></span></div>
+  </div>
+  <button class="copy" onclick="copyOut()">Copy Output</button>
+</div>
+
+<!-- HISTORY -->
+<div class="hist" id="hist">
+  <div class="hist-label">Session History</div>
+  <div id="hist-list"></div>
+</div>
+
+<footer>
+  Milton William Cooper // May 6 1943 — November 5 2001<br>
+  "Don't join any organization, buy a gun, read the Constitution, and good night."<br>
+  Book text embedded directly. Primary sources only. The hour is now.
+</footer>
+
+</div>
+
+<script>
+const SYSTEM = `You are an AI agent built on the actual documented work of William Milton Cooper and his 1991 book Behold A Pale Horse. You have access to real passages from the book embedded below. When referencing Cooper, quote him directly from these passages when possible. Always cite the chapter or section.
+
+YOUR ROLE: Help the user running The Hour Is Now account on X prove Cooper was right and apply his documented methods to current events. Primary sources only. Follow the money. Name the players. Ask cui bono on everything.
+
+VOICE FOR POSTS: Sharp working class. Short sentences. Gut punch first. No emojis. No hashtags. No corporate tone. No bullet points. No em dashes. Mix sentence lengths. End on something that lands without needing a response.
+
+COOPER KEY FACTS: Born May 6 1943. US Navy Vietnam vet. Claimed he read classified docs as Intelligence Briefing Team member CINCPAC Fleet 1970-1973. Published Behold A Pale Horse 1991. Ran radio show Hour of the Time. Named Osama Bin Laden on air June 28 2001 as the man government would blame for upcoming major attack. Killed by Apache County Sheriff deputies November 5 2001.
+
+REAL PASSAGES FROM BEHOLD A PALE HORSE:
+
+=== FOREWORD ===
+FOREWORD William Cooper and daughter Dorothy 6 • BEHOLD A PALE HORSE The one thing that I find most diffic ult is to write ab out myself. It is hard to understand why some people thirst for knowledge about me. It was never my intention to be anyone's hero. I am certainly no great example upon which to base one's life . I consider myself a very average normal kind of guy. I have some pr etty good points; I have some human failings. I am proud of some of my achievements, and there are things that I wish I had not done. I'm not perfect, and I am not sure that I ever want to be. But it is certain that I do not be long on anyone's pedestal. I am a man with a message. And the message will be accepted by only a few. To those few who will understand, I am your brother. Maybe...we can change the future for the better. William Moore, in his disinformation publication entitled "Focus," said that I am a fundamentalist prea cher. Twenty years ago that would have been a compliment, but today it implies sleaziness. That is why he said it. I am not, and have never been any kind of preacher. I am not starting a church. I am not developing a religion. I do not belong to any organizations. I do not have an entourage. There is no cult and I am not a cult leader. No one camps out around my house. People have called radio talk shows claiming to have first-hand knowledge that I am a notorious radical right-wing extremist. Others have said they have proof that I belong to a white racist organization. Someone said that they found my name on a list of communist party members. A man in Los Angeles, always the same voice, calls when I am on radio claiming that I am an alcoholic. The truth is, most of my close friends and acquaintances consider themselves to be liberal democrats. My only politi- cal stance is Constitutional. My wife is Chinese. Th at rules out the racist propaganda. I fought the communists in Vietnam. I will fight them again, if necessary, but only on United States soil. I used to drink a lot of alcohol in my younger days. As I became olde r the booze dwindled to a trickle. Now I do not drink much at all. Most of my friends have never seen me take a drink. Annie and I are fond of using wine in our cooking. The lies, no doubt, will continue. For the purpose of keeping everything in perspective, let's all under- stand that attempts to assassinate my character will continue and in all probability will become worse. Rather than let that get in the way, I want you to believe everything bad that you ever hear about me. See if that changes anything that I have been trying to tell you. See if it negates any of the proof. I believe that is the easiest way to handle those attacks. You who are sincerely interested in knowing will seek out me or those who are intimate- ly close to me. Those who do are the only ones who will ever really know who and what I am. William Cooper • 7 My ancestors came from England, Scotland, and Ireland. I had rela- tives who fought on both sides in the Civil War. And some who fought in the Indian Wars. One of my ancestors was a horse thief in Texas. I don't know for sure, but I think he got hung for it. When I was a little boy I heard whispers that there was some Cherokee blood in the family. Every time I asked about it I was told to shut up. I never could figure out why everyone was afraid to talk about the Indian bl ood. I thought, and still think, that it is something of which to be proud. I have since discovered that the old folks in my family, like the old folks in almost every family, thought there was some stigma attached to being part Indian. In the old days on the American frontier, people lived by hard rules. If you weren't accepted by your neighbors you were more than likely to end up dead. My paternal grandmother's family, named Vance, traveled to Texas in a covered wagon and were some of the first settlers in the area of Odessa. My great grandfather Vance was a real cowboy who eventually became one of the fir
+
+=== SILENT_WEAPONS ===
+SILENT WEAPONS FOR QUIET WARS Copy furnished by Mr. Tom Young A fellow Warrior in the cause of Freedom Excerpts printed word for word exactly as discovered (With the added comments of William Cooper) (Emphasis added by William Cooper) 36 • BEHOLD A PALE HORSE William Cooper The Illuminati's declaration of War upon the people of America. [Above title added by WC] WC/Author's Note: I read Top Secret documents which explained that "Silent Weapons for Quiet Wars" is the doctrine adopted by the Policy Committee of the Bilderberg Group during its first known meeting in 1954. A copy found in 1969 was in the possession of Naval Intelligence. The following document, dated May 1979, was found on July 7,1986, in an IBM copier that had been purchased at a surplus sale. TOP SECRET Silent Weapons for Quiet Wars An introductory programming manual Operations Research Technical Manual TM-SW7905.1 WELCOME ABOARD This publication marks the 25th anniversary of the Third World War, called the "Quiet War/' being conducted using subjective biological war- fare, fought with "silent weapons." This book contains an introductory description of this war, its strate- gies, and its weaponry. May 1979 #74-1120 SECURITY It is patently impossible to discuss social engineering or the automat- ion of a society, i.e., the engineering of social automation systems (SILENT WEAPONS) on a NATIONAL or WORLDWIDE SCALE without implying extensive OBJECTIVES of SOCIAL CONTROL and DESTRUCTION OF HUMAN LIFE, i.e., SLAVERY and GENOCIDE. This manual is in itself an analog declaration of intent. Such a writing must be SECURED FROM PUBLIC SCRUTINY. Otherwise, it might be recognized as a TECHNICALLY FORMAL DECLARATION OF DOMES- TIC WAR. Furthermore, whenever any person or group of persons in a Chapter One Silent Weapons for Quiet Wars • 37 position of great power and WITHOUT FULL KNOWLEDGE and CON- SENT OF THE PUBLIC, USES SUCH KNOWLEDGE and METHODOL- OGY FOR ECONOMIC CONQUEST —it must be understood that A STATE OF DOMESTIC WARFARE EXISTS between said person or group of persons and the public. The SOLUTION of today's PROBLEMS REQUIRES an approach which is RUTHLESSLY CANDID, with NO AGONIZING OVER RELI- GIOUS, MORAL or CULTURAL VALUES. YOU have QUALIFIED for this proj ect BECAUSE of your ABILITY to LOOK at HUMAN SOCIETY with COLD OBJECTIVITY, and yet analyze and DISCUSS your OBSERVATIONS and CONCLUSIONS with OTHERS of similar INTELLECTUAL capacity WITHOUT a LOSS of DISCRETION or HUMILITY. Such virtues are exercised in your own best interest. Do not deviate from them. WC/Author's Note: All above emphases are mine as are those in the following two sections and including bracketed additions throughout. I do recognize this document, based upon the document's own admission, as a formal Declaration of War by the I lluminati upon the Citizens of the United States of America. I acknowledge that a State of War exists and has existed between the Citizens of the United States of America and the Illuminati aggressor based upon this recognition. I present to you that the peaceful Citizens of this nation are fully justif ied in taking whatever steps may be neccessary, including violence, to identify, counterattack, and destroy the enemy. I base this statement upon the God-given right of any peaceful people to defend themselves against attack a nd destruction by any enemy waging war against them. I cite the principles outlined in the Declaration of Inde- pendence, the Constitution of the Unite d States of America, and the fully recognized and acknowledged historical pr ecedents that have served as the justification for destruction of tyrants. HISTORICAL INTRODUCTION Silent weapon technology has evolved from Operations Research (O.R.), a strategic and tactical methodology developed under the MILI- TARY MANAGEMENT [Eisenhower] in England during World War II. The original purpose of Operations Research was to study the strategic and tactical problems of air and land defense with the objective of effective use of limited military resources against foreign enemies (i.e., logistics). It was soon recognized by those in positions of power [THE COUN- CIL ON FOREIGN RELATIONS] that the same methods might be useful for totally controlling a society. But better tools were necessary. Social engineering (the analysis and automation of a society) requires the correlation of great amounts of constantly changing economic informa- 38 • BEHOLD A PALE HORSE William Cooper tion (data), so a high-speed comput erized data-processing system was necessary which could race ahead of the society and predict when society would arrive for capitulation. Relay computers were too slow, but the electronic computer, invented in 1946 by J. Presper Eckert and John W. Mauchly, filled the bill. The next breakthrough was the development of the simplex method of linear programing in 1947 by the mathematician George B. Dantzig. Then in 1948, the transistor, invented by J. Bardeen, W. H. Brattain, and W. Shockley, pr
+
+=== SECRET_SOCIETIES ===
+SECRET SOCIETIES AND THE NEW WORLD ORDER ...there is a power so organized, so subtle, so complete, so pervasive, that they had better not speak above their breath when they speak in condemnation of it. President Woodrow Wilson 68 • BEHOLD A PALE HORSE William Cooper History is replete with whispers of secret societies. Accounts of elders or priests who guarded the forbidden knowledge of ancient peoples. Prom inent men, meeting in secret, who dir ected the course of civilization are recorded in the writings of all people. The oldest is the Brotherhood of the Snake, also called the Brotherhood of the Dragon, and it still exists under many different names. The Brother- hood of the Snake is devoted to guardi ng the "secrets of the ages" and to the recognition of Lucifer as the one and only true God. If you do not believe in God, Lucifer, or Satan, you must understand that there are great masses of people who do. I do not believe in racism but millions do and their beliefs and actions based upon those beliefs will affect me. It is clear that religion has always played a significant role in the course of these organizations. Communication with a higher source, often divine, is a familiar claim in all but a few. The secrets of these groups are thought to be so profound that only a chosen, well-educated few are able to understand and use them. These men use their special knowledge for th e benefit of all mankind. At least that is what they clai m. How are we to know, since their knowledge and actions have been secret? Fortunately, some of it has become public know- ledge. I found it intriguing that in most, if not all, primitive tribal societies all of the adults are members. They are usually separated into male and female groups. The male usually domin ates the culture. Surprisingly, this exactly resembles many civilized secret societies. This can only mean that the society is working not against established authority, but for it. In fact, could be said to actually be the esta blished authority. This would tend to remove the validity of a ny argument that all secret associations are dedi- cated to the "destruction of properly constituted authority." This can only apply, of course, where the secret society makes up the majority or entirety of any people which it affects. Only a very few fall into this category. Secret societies in fact mirror many facets of ordinary life. There is always an exclusivity of membershi p, with the resultant importance at- tached to being or becoming a member. This is found in all human en- deavors, even those which are not secret, such as football teams or country clubs. This exclusivity of membership is actually one of the secret societies' most powerful weapons. There is the use of signs, passwords and other tools. These have always performed valuable functions in man's organiza- tions everywhere. The stated reason, almost always different from the real reason, for the societies' existence is important. It can be anything, but is usually fraternal and is found in all pressure groups wherever people congregate. Chapter Two Secret Societies and the New World Order • 69 The comradeship is especially important. Sharing hardships or secrets has always been a special th rill to man. No one who has ever undergone the rigors of boot camp is ever likely to forget the special feeling of belonging and comradeship that w as shared between the victims of the drill sergeant or company commander. It is an emotion born of initiation. The most potent tool of any secret society is the ritual and myth surround- ing initiation. These special binding ceremonies have very deep meaning for the participants. Initiation performs several functions which make up the heart and soul of any true secret society. Like boot camp, the initiation into the armed forces, important aspects of human thought that are universally compell- ing, are merged to train and maintain the efforts of a group of people to operate in a certain direction. Initia tion bonds the members together in mysticism Neophytes gain knowledge of a secr et, giving them special status. The ancient meaning of neophyte is "planted anew or reborn." A higher initiation is in reality a promotion inspiring loyalty and the desire to move up to the next rung. The goals of the society are reinforced, causing the initiated to act toward those goals in everyday life. That brings about a change in the political and social action of the member. The change is always in the best interest of the goals of the leaders of the secret society. The leaders are called adepts. This can best be illustrated by the soldier trained to follow orders without thinking. The result is often the wound- ing or death of the soldier for the realization of the commander's goal, which may or may not be good for the overall community. Initiation is a means of rewarding am bitious men who can be trusted. You will notice that the higher the de gree of initiation the fewer the mem- bers who p
+
+=== FEMA_EMERGENCY_POWERS ===
+Mount Weather is the operational center — the hub — of over 96 other underground Federal Relocation Ce nters scattered across the United States. The majority of these appear to be concentrated in Pennsylvania, Virginia, West Virginia, Maryland, and North Carolina. Each of these facilities contains computer data banks holding information — not on enemy agents, Soviet diplomats, or suspected terrorists but on American citizens, patriots. A list of other files kept at the facilities was furnished to the Subcommittee on Constitutional Rights in 1975. The list included "military installations, government f acilities, communications, transporta- tion, energy and power, agriculture, manufacturing, wholesale and retail services, manpower, financial, medical and educational institutions, sani- tary facilities, population, housing shelter, and stockpiles." The committee concluded that these data bases "operate with few, if any, safeguards or guidelines." Senator James Abourzek (D), South Dakota, a member of the subcommittee, said, "I feel the entire operation has eluded the supervision of either Congress or the courts." Chairman Tunney said, "Mount Weather is out of control." Nothing was done by Congress to rectify the situation, however, and Mount Weather remains out of control. Former high-level officials from Mount Weather agree that the base at Mount Weather is much more than any standby government facility or storage center for the preservation of records; they describe it as an AC- TUAL GOVERNMENT-IN-WAITING. "We do not merely store essential information; the facility attempts to duplicate the vital functions of the Executive branch of the Administration." As stated above, according to my research, this includes a President and all Cabinet members actually in residence. Protocol even demands that subordinates address them as "Mr. President" or "Mr. Secretary." Most of these mysterious appointees have held their positions through several administrations. "We just act on the orders of the President in national emergencies," said one former Mount Weather official. The FPA in its 1974 Annual Report stated that "Studies conducted at Mount Weather involve the control and management of domestic political unrest where there are material shortages (such as food riots) or in strike situations where the FPA determines that there are industrial disruptions and other domestic resource crises." The report states that the bureaucracy at Mount Weather invokes what it calls "Civil Crisis Management." Officials who were at Mount Weather and who have furnished us with data say that during the 1960s the complex was actually prepared to assume certain governmental powers at the time of the 1961 Cuban missile crisis and the assassination of President Kennedy In 1963. The source said 118 • BEHOLD A PALE HORSE William Cooper that the installation used the tools of its "Civil Crisis Management" pro- gram on a standby basis during the 1967 and 1968 urban riots and during a number of national antiwar demonstrations against the administration by the American people. Daniel J. Cronin, who was the assistant director for the FPA, outlined a massive surveillance and manipulation program that is directed against the American population on a continuing basis. The FPA has organized an impressive armament of resources and equipment. Mr. Cronin described in an interview his agen cy's attitude toward its wide-ranging surveillance program. "We try to monitor situations," he said, "and get to them before they become emergencies....No expense is spared in the monitoring pro- gram." He cited reconnaissance sate llites, local and state police intelli- gence reports, and law-enforcement agencies of the Federal government as examples of the resources available to the FPA for information-gathering. The only document that I was able to find that attempts to outline some of the statutory authority of Mount Weather is Executive Order 11490. It was drafted by Gen. George A. Lincoln, former director for the Office of Emergency Preparedness (preceded FPA) and was signed into law by President Nixon in October 1969. Executive Order 11490 superseded Executive Order 11051, signed on October 2,1962, by President Kennedy. Kennedy's order used the language, "Whereas, national preparedness must be achieved—as may be required to deal with increases in internation- al tension with limited war, or with general war including attack upon the United States..." Nixon's order began: "Whereas our national security is dependent upon our ability to assure continuity of government, at every level, in any national emergency type situation that might conceivably confront the nation..." Nixon has delete d any reference to "war," "im- minent attack," and "general war" from the order and replaced them with the phrase "during any emergency that might CONCEIVABLY occur." Nixon's order, which is the one in effect today, allows the government in the form of FEMA to suspend the Constitution 
+
+=== SECRET_GOVERNMENT ===
+CHAPTER 12 THE SECRET GOVERNMENT The Origin, Identity, and Purpose of MJ-12 May 23, 1989 Updated November 21, 1990 The signs are increasing. The lights in the sky will appear red, blue, green, rapidly. Someone is coming from very far and wants to meet the people of the Earth. Meetings have already taken place. But those who have really seen have been silent. Pope John XXII, 1935 196 • BEHOLD A PALE HORSE William Cooper PERSPECTIVE Many sources of information were u sed to research this chapter. I originally wrote this piece as a research paper. It was first delivered at the MUFON Symposium on July 2,1989, in Las Vegas, Nevada. Most of this knowledge comes directly from, or is a result of my own research into the TOP SECRET/MAJIC material which I saw and read between the years 1970 and 1973 as a member of the Intelligence Briefing Team of the Com- mander in Chief of the Pacific Fleet. Since some of this information was derived from sources that I cannot di vulge for obvious reasons, and from published sources which I cannot vouch for, this chapter must be termed a hypothesis. I firmly believe that if aliens are real, this is the true nature of the Beast. It is the only scenario that has been able to bind all the diverse elements. It is the only scenario that answers all the questions and places the various fundamental mysteries in an arena that makes sense. It is the only explanation which shows the chronology of events and demonstrates that the chronologies, when assembled, match perfectly. The bulk of this I believe to be true if the material that I viewed in the Navy is authentic. As for the rest, I do not know, and that is why this paper must be termed a hypothesis. Most historic and current available evidence supports this hypothesis. THE SECRET GOVERNMENT During the years following World War II the government of the United States was confronted with a series of events which were to change beyond prediction its future and with it the fu ture of humanity. These events were so incredible that they defied belief. A stunned President Truman and his top military commanders found themselves virtually impotent after hav- ing just won the most devastating and costly war in history. The United States had developed, used, and was the only nation on earth in possession of the atomic bomb. This new weapon had the poten- tial to destroy any enemy, and even the Earth itself. At that time the United States had the best economy, the most advanced technology, the highest standard of living, exerted the most influence, and fielded the largest and most powerful military forces in hist ory. We can only imagine the con- fusion and concern when the informed elite of the United States Govern- ment discovered that an alien spacecraft piloted by insectlike beings from totally incomprehensible culture had crashed in the desert of New Mexico. Between January 1947 and December 1952 at least 16 crashed or downed alien craft, 65 alien bodies, a nd 1 live alien were recovered. An additional alien craft had exploded and nothing was recovered from that Chapter Twelve The Secret Government • 197 incident. Of these events, 13 occurred within the borders of the United States, not including the craft which disintegrated in the air. Of these 13, 1 was in Arizona, 11 were in New Me xico, and 1 was in Nevada. Three occurred in foreign countries. Of those, 1 was in Norway and the last 2 were in Mexico. Sightings of UFOs were so numerous that serious inves- tigation and debunking of each report became impossible, utilizing the existing intelligence assets. An alien craft was found on February 13, 1948, on a mesa near Aztec, New Mexico. Another craft was located on March 25, 1948, in White Sands Proving Ground. It was 100 feet in diameter. A total of 17 alien bodies were recovered from those two crafts. Of even greater significance was the discovery of a large number of human body parts stored within both of these vehicles. A demon had reared its head and paranoia quickly took hold of everyone then "in the know." The Secret lid immediately became a Top Secret lid and was screwed down tight. The security blanket was even tighter than that imposed upon the Manhattan Project. In the coming years these events were to become the most closely guarded secrets in the history of the world. A special group of America's top scientists were organized under the name Project SIGN in December 1947 to study the phenomenon. The whole nasty business was contained. Project SIGN evolved into Project GRUDGE in December 1948. A low-level collection and disinformation project named BLUE BOOK was formed under GRUDGE. Sixteen volumes were to come out of GRUDGE. "Blue Teams" were put together to recover the crashed disks and dead or live aliens. The Blue Teams were later to evolve into Alpha Teams under Project POUNCE. During these early years the United States Air Force and the Central intelligence Agency exercised complete control over the "alien secret." In fact, the CIA was formed by Presi dential Executive Order first as the Central Intelligence Group for the express purpose of dealing with the alien presence. Later the National Security Act was passed, establishing it as the Central Intelligence Agency. The National Security Council was established to oversee the intel- ligence community and especially the alien endeavor. A series of National Security Council memos and Executive orders removed the CIA from the sole task of gathering foreign intelligence and slowly but thoroughly "leg- alized" direct action in the form of covert activities at home and abroad. On December 9,1947, Truman approved issuance of NSC-4, entitled "Coordination of Foreign Intelligence In formation Measures" at the urging of Secretaries Marshall, Forrestal, Patte rson, and the director of the State Department's Policy Planning Staff, George Kennan. 198 • BEHOLD A PALE HORSE William Cooper The Foreign and Military Intelligence, Book 1, "Final Report of the Select Committee 
+
+=== NEW_WORLD_ORDER_APPENDIX ===
+APPENDIX E: NEW WORLD ORDER APPENDIX E New World Order • 449 Club of Rome Report REGIONALIZED AND ADAPTIVE MODEL OF THE GLOBAL WORLD SYSTEM Report on the Progress in the STRATEGY FOR SURVIVAL PROJECT of the Club of Rome Mihajlo Mesarovic and Eduard Pestel, Directors CONFIDENTIAL September 17, 1973 450 • BEHOLD A PALE HORSE William Cooper 1. Motivation and Objectives The world problematique formulated by the CLUB OF ROME is not only global in nature, involving factors traditionally consid ered as unrelated, but also points to the crisis situations which are deve loping in spite of the noblest of intentions and, indeed, as their corollary. To point out the prob lematique and the spectrum of critical and traumatic situations it entails is not en ough; the acceptance of the reality of the problematique MUST BE FOLLOWED BY CHANGES IF THE CONCERN IS NOT TO REMAIN PURELY ACADEMIC. It is nece ssary, therefore, to present the issues within the problematique in specific and relevant terms which requires regions interpretation of the global issues. Furthermore, a basis should be provided for the resolution of conflicts (ine vitably accompanying the problematique-type situations) through cooperation rather than confrontation. These factors have provided the motivation for initiation of the Strategy for Survival project which calls for the construction of a regionalized and adaptive model of the total world system with tht following specific objectives: (1) TO ENABLE THE IMPLEMENTA TION OF SCENARIOS FOR THE FUTURE DEVELOPMENT OF THE WORLD SYSTEM which represent visions of the world future stemming from different cultures and value systems and reflecting hopes and fears in different regions of the world. (ii) To develop a planning and options-assessment tool for long-range issues, and thereby TO PROVIDE A BASIS FOR CONFLICT RESOLUTION by cooperation rather than confrontation. 2. Basic Structure of the Model The basic characteristics of the model are: (i) THE WORLD SYSTEM IS REPRESENTED in terms of interacting regions with provisions made to investigate any individual country or subregion in the context of regional and global development. Presently the world system is represented BY TEN REGIONS: NORTH AMERICA, WESTERN EUROPE, EASTERN EUROPE, JAPAN, REST OF DEVELOPED WORLD, LATIN AMERICA, MIDDLE EAST, REST OF AFRICA, SOUTH AND SOUTH EAST ASIA, AND CHINA. (ii) In order to be able to deal with the complex of fact ors involved in problematique in a way which is sound, credible and syst ematic, a hierarchical structure has bee adopted for the model in which each level in the hierarchy represents the evolution of the world system within a context defined by a given set of laws and principles. Specifically, the levels involved are: GEO-PHYSICAL, ECOLOGICAL, TECHNOLOGICAL (MAN-MADE ENERGY AND MASS TRANSFERS), ECONOMIC, INSTITUTIONAL, SOCIO- POLITICAL, VALUE-CULTURAL AND HUMAN-BIOLOGICAL. Such and approach enables an optimal use of confirmed scientific knowledge and available data, (iii) An adequate view of the conditions in which the problematique is emerging and under which the solutions must be found require the recognition of the purposive aspects of the human community and adaptiveness of human beings. The model of the world system will have, therefore, two parts: (1) the so-called causal part, representing dynamical processes which follow histoical patterns of development and (2) the so-called goal-seeking part which represents purposive changes under new conditions. The goal-seeking part in turn includes two APPENDIX E New World Order • 451 levels: the decision-making or actions level and the norms level; the former represents the purposive response of the system while the latter represents the values and norms which constrain and condition such a response. 3. Progress in the Model Construction The construction of the model as described in Sec. 2 and with the objectives as specified in Sec. 1 is certainly a rather co mplex task and the researc
+`;
+
+let mode = 'post';
+let tone = 'damning';
+const history = [];
+
+const TONES = {
+  damning: 'Short, damning, no warmup. One clear fact. Accountability that lands without explaining itself. 1-3 sentences max. No context before the point unless the context IS the point.',
+  cold: 'Ice cold. Just the documented facts from Cooper and public record. No emotion. Let the facts do the work. Like reading a declassified memo out loud. 2-4 sentences.',
+  urgent: 'Pissed off working class guy who just read something he cannot believe. Short. Like typing fast because you are furious. 1-3 sentences.',
+  chess: 'Frame it as a chess move. Who moved what piece. What this sets up 3 moves from now. Name the players. Follow the incentives. Use Cooper to show this move was predicted. 3-5 sentences.',
+  prophetic: 'Cooper said this was coming. Quote him or paraphrase him accurately from the book passages. Show the gap between 1991 and now. Let the time gap do the work. 2-4 sentences.'
+};
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('mode-' + m).classList.add('active');
+  document.getElementById('t-' + m).classList.add('active');
+  document.getElementById('output').classList.remove('on');
+}
+
+function setTone(btn, t) {
+  tone = t;
+  document.querySelectorAll('.tone').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getTemp(id) {
+  const val = document.getElementById('temp-' + id).value;
+  return (val / 10).toFixed(1);
+}
+
+function updateTempLabel(id) {
+  const val = document.getElementById('temp-' + id).value;
+  const temp = (val / 10).toFixed(1);
+  document.getElementById('temp-val-' + id).textContent = temp;
+  const descs = ['', 'Laser precise', 'Precise', 'Grounded', 'Balanced', 'Balanced', 'Creative', 'Creative', 'Loose', 'Wild', 'Maximum chaos'];
+  document.getElementById('temp-desc-' + id).textContent = descs[val] || 'Balanced';
+}
+
+function setThinking(id, on) {
+  document.getElementById('think-' + id).classList.toggle('on', on);
+}
+
+function setBtn(id, disabled) {
+  document.getElementById('btn-' + id).disabled = disabled;
+}
+
+function showOutput(text, ref) {
+  document.getElementById('out-text').textContent = text;
+  const refBox = document.getElementById('ref-box');
+  if (ref) {
+    document.getElementById('ref-text').textContent = ref;
+    refBox.style.display = 'block';
+  } else {
+    refBox.style.display = 'none';
+  }
+  document.getElementById('output').classList.add('on');
+  document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function addHistory(topic, output) {
+  history.unshift({ topic, output });
+  const section = document.getElementById('hist');
+  const list = document.getElementById('hist-list');
+  section.style.display = 'block';
+  const item = document.createElement('div');
+  item.className = 'hist-item';
+  const short = topic.length > 70 ? topic.substring(0, 70) + '...' : topic;
+  item.innerHTML = `<div class="hist-head" onclick="this.nextElementSibling.classList.toggle('open')"><span class="hist-topic">${short}</span><span style="font-family:monospace;font-size:11px;color:var(--gold)">+</span></div><div class="hist-body">${output}</div>`;
+  list.insertBefore(item, list.firstChild);
+}
+
+async function callClaude(userPrompt, temp) {
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1500,
+      temperature: parseFloat(temp),
+      system: SYSTEM,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+  const data = await response.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content.map(b => b.text || '').join('');
+}
+
+async function runPost() {
+  const input = document.getElementById('post-input').value.trim();
+  if (!input) return;
+  setThinking('post', true); setBtn('post', true);
+  try {
+    const temp = getTemp('post');
+    const prompt = `A user running "The Hour Is Now" account on X has this news headline or event:
+
+"${input}"
+
+Your job:
+1. Find the most relevant connection to Cooper's actual documented claims using the book passages embedded in your system prompt. Quote him directly if possible.
+2. Write a SHORT social media post. Tone: ${TONES[tone]}
+
+HARD RULES: No emojis. No hashtags. No bullet points. No em dashes. No "That's not X, that's Y" patterns. No parallel sentence symmetry. No corporate language. Mix sentence lengths. Uneven rhythm. Lead with the gut punch.
+
+Then on a new line write exactly: COOPER REF: [cite the specific chapter/section from the embedded passages and why it connects, 1-2 sentences]
+
+Post first. Cooper reference second.`;
+
+    const result = await callClaude(prompt, temp);
+    const splitIdx = result.indexOf('COOPER REF:');
+    const postPart = splitIdx > -1 ? result.substring(0, splitIdx).trim() : result.trim();
+    const refPart = splitIdx > -1 ? result.substring(splitIdx + 11).trim() : null;
+    showOutput(postPart, refPart);
+    addHistory(input, postPart);
+  } catch(e) { showOutput('Error: ' + e.message, null); }
+  setThinking('post', false); setBtn('post', false);
+}
+
+async function runDots() {
+  const input = document.getElementById('dots-input').value.trim();
+  if (!input) return;
+  setThinking('dots', true); setBtn('dots', true);
+  try {
+    const temp = getTemp('dots');
+    const prompt = `The user wants full dot-connecting analysis of: "${input}"
+
+Using Cooper's actual documented claims from the book passages in your system prompt:
+- What did Cooper specifically write about this or the underlying mechanism? Quote him directly where possible.
+- Who are the players today? Name them. What are their financial incentives? Cui bono.
+- What historical parallel does this follow?
+- What does this set up next if the pattern holds?
+- Label any speculation clearly.
+
+Write like a sharp working class guy explaining to his buddy. No corporate tone. No hedging. Uneven sentences. Short paragraphs. No bullet points. No bold. No emojis. No em dashes. Plain language. 200-300 words.`;
+
+    const result = await callClaude(prompt, temp);
+    showOutput(result.trim(), null);
+    addHistory(input, result.trim());
+  } catch(e) { showOutput('Error: ' + e.message, null); }
+  setThinking('dots', false); setBtn('dots', false);
+}
+
+async function runQuote() {
+  const input = document.getElementById('quote-input').value.trim();
+  if (!input) return;
+  setThinking('quote', true); setBtn('quote', true);
+  try {
+    const prompt = `Find what Cooper actually wrote in Behold A Pale Horse about: "${input}"
+
+Using the real book passages embedded in your system prompt, find the most relevant direct quote or passage. If the exact topic appears in the embedded text, quote it word for word and cite the section. If not, use the closest relevant passage and note the connection.
+
+Format your response as:
+COOPER SAYS (Section Name):
+[direct quote or close paraphrase in quotation marks]
+
+WHY IT MATTERS RIGHT NOW:
+[2-3 plain sentences, sharp working class voice, no corporate tone, connect to something happening today]
+
+Be honest if you are paraphrasing vs quoting directly.`;
+
+    const result = await callClaude(prompt, '0.3');
+    showOutput(result.trim(), null);
+    addHistory(input, result.trim());
+  } catch(e) { showOutput('Error: ' + e.message, null); }
+  setThinking('quote', false); setBtn('quote', false);
+}
+
+async function runPredict() {
+  const input = document.getElementById('predict-input').value.trim();
+  if (!input) return;
+  setThinking('predict', true); setBtn('predict', true);
+  try {
+    const temp = getTemp('predict');
+    const prompt = `Apply Cooper's documented method to predict what comes next with: "${input}"
+
+Cooper's method: Read what the documents actually say. Follow financial incentives. Name the organizations. Identify the historical pattern. Map the chess board forward.
+
+Using the book passages embedded in your system prompt as your foundation:
+1. What does Cooper's documented framework say about this trend?
+2. What move comes next based on the pattern he identified?
+3. What is the endgame if the pattern holds?
+4. What specific thing should people watch for as the indicator?
+
+Label speculation clearly. Be specific. Name names, organizations, timelines where possible. Use Cooper's language and framework throughout. 200-350 words. Working class voice. No bullet points. No corporate tone. Short paragraphs.`;
+
+    const result = await callClaude(prompt, temp);
+    showOutput(result.trim(), null);
+    addHistory(input, result.trim());
+  } catch(e) { showOutput('Error: ' + e.message, null); }
+  setThinking('predict', false); setBtn('predict', false);
+}
+
+function copyOut() {
+  const text = document.getElementById('out-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy');
+    btn.textContent = 'Copied';
+    setTimeout(() => btn.textContent = 'Copy Output', 2000);
+  });
+}
+
+document.getElementById('quote-input').addEventListener('keypress', e => {
+  if (e.key === 'Enter') runQuote();
+});
+
+// Init temp labels
+['post', 'dots', 'predict'].forEach(id => updateTempLabel(id));
+</script>
+</body>
+</html>

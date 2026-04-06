@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hour Is Now</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Oswald:wght@300;400;600;700&display=swap');
+
+:root {
+  --black: #060606;
+  --off-white: #f0ebe0;
+  --red: #c1121f;
+  --red-dim: #8b0e17;
+  --gold: #d4a017;
+  --gray: #1a1a1a;
+  --mid: #333;
+  --dim: #888;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--off-white);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* SCANLINE OVERLAY */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 60px 40px;
+  border-bottom: 3px solid var(--red);
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 0% 100%, rgba(193,18,31,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 100% 0%, rgba(212,160,23,0.06) 0%, transparent 50%);
+  z-index: 0;
+}
+
+.ticker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--red);
+  padding: 8px 0;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.ticker-inner {
+  display: flex;
+  white-space: nowrap;
+  animation: ticker 25s linear infinite;
+}
+
+.ticker-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding-right: 60px;
+  color: #fff;
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.broadcast-id {
+  font-family: 'Courier Prime', monospace;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.broadcast-id::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.1; }
+}
+
+.hero h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 14vw, 180px);
+  line-height: 0.88;
+  letter-spacing: 0.02em;
+  color: var(--off-white);
+  margin-bottom: 0;
+}
+
+.hero h1 .line-red {
+  color: var(--red);
+  display: block;
+}
+
+.hero h1 .line-now {
+  display: block;
+  -webkit-text-stroke: 2px var(--off-white);
+  color: transparent;
+}
+
+.hero-sub {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  max-width: 700px;
+}
+
+.hero-sub p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--dim);
+  letter-spacing: 0.02em;
+}
+
+.hero-sub p strong {
+  color: var(--off-white);
+  font-weight: 700;
+}
+
+.hero-date {
+  position: absolute;
+  bottom: 40px;
+  right: 40px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--mid);
+  text-transform: uppercase;
+  text-align: right;
+}
+
+/* MISSION SECTION */
+.mission {
+  padding: 100px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-tag {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.section-tag::after {
+  content: '';
+  flex: 1;
+  max-width: 60px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.mission-text h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  margin-bottom: 32px;
+  color: var(--off-white);
+}
+
+.mission-text h2 span {
+  color: var(--red);
+}
+
+.mission-text p {
+  font-size: 14px;
+  line-height: 2;
+  color: #aaa;
+  margin-bottom: 20px;
+}
+
+.mission-text p strong {
+  color: var(--off-white);
+}
+
+.cooper-card {
+  border: 1px solid var(--mid);
+  border-top: 3px solid var(--red);
+  padding: 32px;
+  background: var(--gray);
+  position: sticky;
+  top: 40px;
+}
+
+.cooper-card .label {
+  font-family: 'Oswald', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 20px;
+}
+
+.cooper-card blockquote {
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--off-white);
+  border-left: 2px solid var(--gold);
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.cooper-card .attribution {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+
+/* RECEIPTS SECTION */
+.receipts {
+  background: var(--gray);
+  padding: 100px 40px;
+  border-top: 1px solid var(--mid);
+  border-bottom: 1px solid var(--mid);
+}
+
+.receipts-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.receipts h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(40px, 5vw, 56px);
+  letter-spacing: 0.03em;
+  margin-bottom: 60px;
+  color: var(--off-white);
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.receipt {
+  background: var(--black);
+  padding: 32px;
+  border-top: 2px solid transparent;
+  transition: border-color 0.2s;
+  position: relative;
+}
+
+.receipt:hover {
+  border-top-color: var(--red);
+}
+
+.receipt-year {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  color: var(--red);
+  line-height: 1;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+.receipt-then {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--gold);
+  margin-bottom: 16px;
+  font-style: italic;
+}
+
+.receipt-then::before {
+  content: 'COOPER SAID: ';
+  font-style: normal;
+  font-family: 'Oswald', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.receipt-now {
+  font-size: 12px;
+  line-height: 1.8;
+  color: #aaa;
+}
+
+.receipt-now::before {
+  content: 'NOW: ';
+  font-family: 'Oswald', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* METHOD SECTION */
+.method {
+  padding: 100px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.method h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(40px, 5vw, 56px);
+  letter-spacing: 0.03em;
+  margin-bottom: 60px;
+}
+
+.method-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+}
+
+.step {
+  position: relative;
+}
+
+.step-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 80px;
+  color: var(--mid);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.step h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--off-white);
+  margin-bottom: 12px;
+}
+
+.step p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--dim);
+}
+
+/* CTA */
+.cta-section {
+  background: var(--red);
+  padding: 100px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: 'THE HOUR IS NOW';
+  position: absolute;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 200px;
+  color: rgba(0,0,0,0.1);
+  white-space: nowrap;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+.cta-section h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px, 8vw, 96px);
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: #fff;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.cta-section p {
+  font-size: 14px;
+  line-height: 1.9;
+  color: rgba(255,255,255,0.75);
+  max-width: 500px;
+  margin: 0 auto 40px;
+  position: relative;
+}
+
+.cta-btn {
+  display: inline-block;
+  padding: 18px 48px;
+  background: var(--black);
+  color: var(--off-white);
+  font-family: 'Oswald', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.cta-btn:hover {
+  background: var(--off-white);
+  color: var(--black);
+}
+
+/* FOOTER */
+footer {
+  padding: 48px 40px;
+  border-top: 1px solid var(--mid);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: gap;
+}
+
+.footer-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 0.05em;
+  color: var(--off-white);
+}
+
+.footer-brand span {
+  color: var(--red);
+}
+
+.footer-note {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  max-width: 400px;
+  text-align: right;
+  line-height: 1.7;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-content > * {
+  animation: fadeUp 0.8s ease forwards;
+  opacity: 0;
+}
+
+.broadcast-id { animation-delay: 0.1s; }
+.hero h1 { animation-delay: 0.25s; }
+.hero-sub { animation-delay: 0.45s; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero { padding: 80px 24px 60px; }
+  .hero-sub { grid-template-columns: 1fr; gap: 20px; }
+  .mission { padding: 60px 24px; }
+  .mission-grid { grid-template-columns: 1fr; gap: 40px; }
+  .cooper-card { position: static; }
+  .receipts { padding: 60px 24px; }
+  .receipt-grid { grid-template-columns: 1fr; gap: 2px; }
+  .method { padding: 60px 24px; }
+  .method-steps { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cta-section { padding: 60px 24px; }
+  footer { padding: 32px 24px; flex-direction: column; gap: 16px; }
+  .footer-note { text-align: center; }
+  .hero-date { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-text">William Cooper warned us in 1991 &nbsp;&bull;&nbsp; Primary sources only &nbsp;&bull;&nbsp; He named Bin Laden on air June 2001 &nbsp;&bull;&nbsp; He was killed November 5, 2001 &nbsp;&bull;&nbsp; The book remains &nbsp;&bull;&nbsp; Follow the money &nbsp;&bull;&nbsp; Cui bono &nbsp;&bull;&nbsp; Read the documents they say are theoretical &nbsp;&bull;&nbsp; The hour is now &nbsp;&bull;&nbsp;</span>
+    <span class="ticker-text">William Cooper warned us in 1991 &nbsp;&bull;&nbsp; Primary sources only &nbsp;&bull;&nbsp; He named Bin Laden on air June 2001 &nbsp;&bull;&nbsp; He was killed November 5, 2001 &nbsp;&bull;&nbsp; The book remains &nbsp;&bull;&nbsp; Follow the money &nbsp;&bull;&nbsp; Cui bono &nbsp;&bull;&nbsp; Read the documents they say are theoretical &nbsp;&bull;&nbsp; The hour is now &nbsp;&bull;&nbsp;</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="broadcast-id">Live Broadcast &nbsp;//&nbsp; Hour of the Time &nbsp;//&nbsp; Est. 1991</div>
+    <h1>
+      The<br>
+      <span class="line-red">Hour</span>
+      <span class="line-now">Is Now</span>
+    </h1>
+    <div class="hero-sub">
+      <p><strong>William Cooper tried to warn us.</strong> He documented it. He broadcast it. He died for it. This account exists to prove he was right and show you what comes next.</p>
+      <p>No mainstream media. No team loyalty. <strong>Primary sources only.</strong> Cooper's method applied to today's documents, today's players, today's moves.</p>
+    </div>
+  </div>
+  <div class="hero-date">
+    Milton William Cooper<br>
+    May 6, 1943 &mdash; Nov 5, 2001
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="mission">
+  <div class="section-tag">The Mission</div>
+  <div class="mission-grid">
+    <div class="mission-text">
+      <h2>He Was <span>Right.</span><br>Here's The Proof.</h2>
+      <p>In 1991 a Navy veteran named William Cooper published a book that read like science fiction. Secret societies coordinating world government. Shadow agencies operating outside constitutional authority. <strong>A plan to disarm the public before the final move.</strong></p>
+      <p>People called him a conspiracy theorist. The same people who called him crazy now live inside every system he described. FEMA with emergency override powers. Six corporations owning everything you watch. <strong>The WHO with pandemic treaty authority over sovereign nations.</strong></p>
+      <p>Cooper didn't predict the future. He read the documents. The Club of Rome reports. The Iron Mountain Report. NSM-200. Silent Weapons for Quiet Wars. He just believed what they actually said instead of assuming they were theoretical.</p>
+      <p><strong>That's the method. That's this account.</strong></p>
+    </div>
+    <div class="cooper-card">
+      <div class="label">Cooper // Behold A Pale Horse // 1991</div>
+      <blockquote>"I believe that a grand game of chess is being played on a level that we can barely imagine, and we are the pawns. Pawns are valuable only under certain circumstances and are frequently sacrificed to gain an advantage."</blockquote>
+      <div class="attribution">Milton William Cooper &mdash; Foreword</div>
+    </div>
+  </div>
+</section>
+
+<!-- RECEIPTS -->
+<section class="receipts">
+  <div class="receipts-inner">
+    <div class="section-tag">The Receipts</div>
+    <h2>He Said It First.</h2>
+    <div class="receipt-grid">
+      <div class="receipt">
+        <div class="receipt-year">1991</div>
+        <div class="receipt-then">FEMA is being built as a parallel government that can suspend constitutional rights and override elected officials during any declared emergency.</div>
+        <div class="receipt-now">FEMA now holds authority to commandeer communications, transportation, and housing. Executive orders since 1994 codified every power Cooper described.</div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-year">2001</div>
+        <div class="receipt-then">On June 28, 2001, on air: "I'm going to tell you to be prepared for a major attack. The government is going to blame it on Osama Bin Laden."</div>
+        <div class="receipt-now">September 11, 2001. Cooper was killed by police 55 days later. He had been living off the grid. They came for him at midnight.</div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-year">1991</div>
+        <div class="receipt-then">The plan requires a disarmed public. Every crisis will be used incrementally to make the case for confiscation. The second amendment is the last line.</div>
+        <div class="receipt-now">Red flag laws. Bump stock bans. Background check expansion. The incrementalism Cooper described is now bipartisan policy with no end in sight.</div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-year">1991</div>
+        <div class="receipt-then">Major media is owned by the same interlocking directorates connected to the Council on Foreign Relations. News is managed. The Mighty Wurlitzer plays whatever song is needed.</div>
+        <div class="receipt-now">Six corporations own 90% of American media. The same names sit on CFR boards and media boards simultaneously. This is now publicly documented.</div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-year">1991</div>
+        <div class="receipt-then">Documents exist calling for global population reduction through engineered means. Kissinger's NSM-200 recommended depopulation of developing nations as US foreign policy.</div>
+        <div class="receipt-now">NSM-200 is declassified and publicly available. It says exactly what Cooper said it said. Nobody read it. Nobody reported it.</div>
+      </div>
+      <div class="receipt">
+        <div class="receipt-year">1991</div>
+        <div class="receipt-then">A world health authority will eventually claim power to override national sovereignty during health emergencies. This is the vector for global governance.</div>
+        <div class="receipt-now">The WHO pandemic treaty negotiations began 2022. Member nations debated surrendering national health authority to an unelected international body. Cooper called it 30 years early.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="method">
+  <div class="section-tag">The Method</div>
+  <h2>How We Work</h2>
+  <div class="method-steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Primary Sources Only</h3>
+      <p>We link the actual document. The actual bill. The actual study. Never a news article as a source. Cooper read the real thing and that's why nobody could dismiss him on facts.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Follow The Money</h3>
+      <p>Every analysis starts with cui bono. Who benefits. Name the players. Name their financial interests. Name who funds the organization that funds the policy.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Historical Pattern</h3>
+      <p>Nothing is new. Every current move has a historical parallel. Empires. Central banks. Resource wars. The playbook doesn't change. Only the costumes do.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Label Speculation</h3>
+      <p>When we move from documented fact to informed prediction we say so clearly. Cooper did this. It's why people trusted him even when the conclusions were uncomfortable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>The Wolf<br>Is At The Door.</h2>
+  <p>Cooper wrote those words in 1990. He wasn't wrong then. He's not wrong now. Follow the account. Read the documents. Form your own conclusions.</p>
+  <a href="https://x.com" class="cta-btn" target="_blank">Follow on X &rarr;</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">The <span>Hour</span> Is Now</div>
+  <div class="footer-note">
+    "To remain apathetic is assured enslavement. To learn the truth and then act upon it is the only means of survival."<br>
+    &mdash; William Cooper, 1991
+  </div>
+</footer>
+
+</body>
+</html>
